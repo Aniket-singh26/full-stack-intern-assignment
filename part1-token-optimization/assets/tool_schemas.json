@@ -1,0 +1,38 @@
+[
+  {
+    "name": "get_order_details",
+    "description": "Fetch order metadata by order id",
+    "parameters": {
+      "order_id": "string"
+    }
+  },
+  {
+    "name": "get_customer_history",
+    "description": "Fetch past tickets and refund history for a customer",
+    "parameters": {
+      "customer_id": "string"
+    }
+  },
+  {
+    "name": "search_policy_docs",
+    "description": "Full text search over the policy knowledge base",
+    "parameters": {
+      "query": "string"
+    }
+  },
+  {
+    "name": "issue_refund",
+    "description": "Issue a refund for an order",
+    "parameters": {
+      "order_id": "string",
+      "amount": "number"
+    }
+  },
+  {
+    "name": "escalate_to_human",
+    "description": "Escalate the ticket to a human agent",
+    "parameters": {
+      "reason": "string"
+    }
+  }
+]

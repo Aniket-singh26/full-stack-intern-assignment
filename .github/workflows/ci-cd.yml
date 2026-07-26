@@ -1,0 +1,58 @@
+name: CI/CD
+
+# Runs lint + tests on every push/PR. Deploy job only runs when a push
+# lands directly on main (i.e. after a PR is merged), and only if the
+# test job succeeded first.
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: Lint & Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: app/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r app/requirements.txt
+
+      - name: Lint (ruff)
+        run: ruff check app/
+
+      - name: Test (pytest)
+        run: pytest app/tests/ -v
+
+  deploy-staging:
+    name: Deploy to Staging
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy to staging (Render deploy hook)
+        env:
+          RENDER_STAGING_DEPLOY_HOOK: ${{ secrets.RENDER_STAGING_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$RENDER_STAGING_DEPLOY_HOOK" ]; then
+            echo "No deploy hook configured — skipping actual deploy call (demo mode)."
+            exit 0
+          fi
+          curl -fsS -X POST "$RENDER_STAGING_DEPLOY_HOOK"
+
+      - name: Wait for staging health check
+        run: |
+          echo "In a real deploy, poll https://staging.example.com/health here"
+          echo "and fail the job (exit 1) if it doesn't return 200 within N retries,"
+          echo "so a broken deploy never gets marked as a successful pipeline run."
